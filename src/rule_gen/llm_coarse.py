@@ -220,8 +220,8 @@ def rule_gen_llm_coarse(
     question: str,
     ground_truth: dict,
     model_name: str = "gpt54",
-    output_dir: str = "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/rule_gen",
-    rules_dir: str = "rules/financebench/lsf/single_cluster/llm/gpt54/one_shot",
+    output_dir: str = "results/financebench/single_cluster/llm/gpt54/one_shot/rule_gen",
+    rules_dir: str = "rules/financebench/single_cluster/llm/gpt54/one_shot",
     rule_subdir: str | None = None,
     embedding_portion: bool = False,
 ) -> dict:

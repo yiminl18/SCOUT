@@ -1,118 +1,96 @@
-# Codex CLI Setup (Azure gpt-5.4 / gpt-5.4-mini)
+# Codex / Claude CLI Setup (for the agentic strategies)
 
-How to make the `codex` CLI hit our Azure OpenAI deployment from both local and the `lsf` GCP VM. Captured 2026-05-27 after debugging the long-standing local 401 issue.
+The `agent_codex*` / `agentic_codex*` rule strategies shell out to the **Codex CLI**, and
+`agent_claude` / `agentic` shell out to the **Claude CLI**. This is only needed for those
+strategies — the `llm_coarse` + Pareto-refiner path uses the Python `openai` client
+directly and does **not** need any external CLI.
 
 ---
 
-## TL;DR — what to export before running codex
+## TL;DR — export the key before running
 
-The Codex CLI reads `AZURE_OPENAI_API_KEY` from the environment. The key file at `$AZURE_KEY_FILE` is **YAML, not a raw key** — exporting the whole file gives a bogus 217-char string and Azure returns 401. Extract the value of the `api_key:` line:
+The Codex CLI reads `AZURE_OPENAI_API_KEY` from the environment. If your key file is in
+`key: value` (YAML-style) form, extract just the `api_key:` value — exporting the whole
+file yields a bogus string and Azure returns 401:
 
 ```bash
-export AZURE_OPENAI_API_KEY=$(awk -F': ' '/^api_key:/{print $2; exit}' $AZURE_KEY_FILE)
+export AZURE_OPENAI_API_KEY=$(awk -F': ' '/^api_key:/{print $2; exit}' "$AZURE_KEY_FILE")
 ```
 
-For gpt-5.4-mini use `$AZURE_KEY_FILE_MINI` instead.
-
-The extracted key should be exactly **84 chars** long. If you ever get a different length, you grabbed the wrong field.
+For the cheaper model, point `AZURE_KEY_FILE_MINI` at its key file and use that instead.
 
 ---
 
 ## Config file (`~/.codex/config.toml`)
 
-Same on local and server:
-
 ```toml
-model = "gpt-5.4"
+model = "<your-chat-deployment>"
 model_provider = "azure"
 model_reasoning_effort = "high"
 
 [model_providers.azure]
 name = "Azure OpenAI"
-base_url = "https://doc-bench.openai.azure.com/openai/v1"
+base_url = "https://<your-resource>.openai.azure.com/openai/v1"
 env_key = "AZURE_OPENAI_API_KEY"
 wire_api = "responses"
 ```
 
 Notes:
-- The base URL has `/openai/v1` — this is Azure's new "v1 responses" preview endpoint, which Codex CLI defaults to via `wire_api = "responses"`.
-- The Python SDK (`src/models/gpt54.py`) uses a *different* shape — `https://doc-bench.openai.azure.com/` + `openai/deployments/<dep>/chat/completions?api-version=…`. Don't try to share endpoints; they each need their own format.
-- Provider name `azure` works (it's a built-in reserved name in Codex CLI). The old strategy memo noted this had to be a custom name like `azure-gpt54` — that was wrong; `azure` works.
+- The `base_url` uses the Azure `/openai/v1` "responses" preview endpoint (matching
+  `wire_api = "responses"`). Replace `<your-resource>` with your Azure OpenAI resource name.
+- The Python SDK path (`src/models/gpt54.py`) reads its own endpoint/deployment from your
+  `local/azure.json` config (see the main README), which is a *different* URL shape from the
+  Codex `responses` endpoint — configure each independently.
+- Provider name `azure` is a built-in reserved name in the Codex CLI.
 
 ---
 
 ## Invocation
 
 ```bash
-# Set key once per shell
-export AZURE_OPENAI_API_KEY=$(awk -F': ' '/^api_key:/{print $2; exit}' $AZURE_KEY_FILE)
+# Set the key once per shell
+export AZURE_OPENAI_API_KEY=$(awk -F': ' '/^api_key:/{print $2; exit}' "$AZURE_KEY_FILE")
 
 # Codex one-shot, non-interactive
 codex --ask-for-approval never \
-      exec \
-      --json --color never \
-      --model gpt-5.4 \
+      exec --json --color never \
+      --model <your-chat-deployment> \
       --cd /path/to/repo \
       --sandbox danger-full-access \
       "<prompt>"
 ```
 
-For gpt-5.4-mini, swap `--model gpt-5.4-mini` and use the mini key file.
+For the cheaper model, swap the `--model` value and use the mini key file.
 
 ---
 
-## Running on the `lsf` server
-
-The GCP VM has codex installed at `~/.npm-global/bin/codex` (npm `@openai/codex@0.131.0` as of writing). `~/.bashrc` exports `~/.npm-global/bin` onto `PATH`, but **non-interactive SSH doesn't source `.bashrc`**, so for `gcloud compute ssh ... --command="..."` you need to export PATH inline:
-
-```bash
-gcloud compute ssh lsf --zone=us-central1-a --project=doc-structure --tunnel-through-iap \
-  --command="export PATH=\$HOME/.npm-global/bin:\$PATH && \
-             export AZURE_OPENAI_API_KEY=\$(awk -F': ' '/^api_key:/{print \$2; exit}' $AZURE_KEY_FILE) && \
-             cd $REPO_ROOT && codex ... '<prompt>'"
-```
-
-`gcloud` itself lives at `/opt/homebrew/share/google-cloud-sdk/bin/gcloud` on the laptop (Homebrew install) — not the Cloud Code installer copy, which is broken. The first thing in any session that calls `gcloud` should be:
-
-```bash
-export PATH=/opt/homebrew/share/google-cloud-sdk/bin:"$PATH"
-```
-
----
-
-## Symptoms when the key is wrong
-
-If you see this in codex output:
+## Troubleshooting a 401
 
 ```
 {"type":"error","message":"unexpected status 401 Unauthorized: Access denied due to invalid subscription key or wrong API endpoint…"}
 ```
 
-Run this and check the length:
-
-```bash
-echo "key length: ${#AZURE_OPENAI_API_KEY}"
-```
-
-If it's not 84, you exported the wrong field. Re-extract with the `awk` line at the top.
-
-You can sanity-check the key + endpoint with curl, bypassing codex entirely:
+Usually means the wrong field was exported. Check the key you extracted, and sanity-check
+the key + endpoint with curl, bypassing the CLI entirely:
 
 ```bash
 curl -sS -w "\nHTTP %{http_code}\n" \
-  -X POST "https://doc-bench.openai.azure.com/openai/v1/responses" \
+  -X POST "https://<your-resource>.openai.azure.com/openai/v1/responses" \
   -H "api-key: $AZURE_OPENAI_API_KEY" -H "Content-Type: application/json" \
-  -d '{"model":"gpt-5.4","input":"ping"}'
+  -d '{"model":"<your-chat-deployment>","input":"ping"}'
 ```
 
-A working key returns `HTTP 200` plus a JSON response body. A 401 here means the env var is wrong.
+`HTTP 200` with a JSON body means the key + endpoint are good; `401` means the env var is wrong.
 
 ---
 
-## Wrappers in this repo that invoke codex
+## Repo wrappers that invoke an external agent CLI
 
-These all rely on `AZURE_OPENAI_API_KEY` being exported in the calling shell. Export it before invoking them:
+All rely on `AZURE_OPENAI_API_KEY` being exported in the calling shell:
 
-- `src/rule_gen/agent_codex.py` — Approach 3 (Agentic-gen) but with Codex as the agent backbone instead of Claude Code
-- `src/baseline/agentic_rule_full_data.py` (+ `_gpt54.py`, `_gpt54mini.py` wrappers) — Strategy 4 baseline, one Codex session per question over the full corpus
-- `src/baseline/agentic_codex_qa.py` and `agentic_codex_qa_all.py` — per-(question, doc) and full-dataset codex QA baselines
+- `src/rule_gen/agent_codex.py` — agentic rule generation with Codex as the backbone.
+- `src/rule_gen/agent_claude.py` — agentic rule generation with Claude as the backbone.
+- `src/baseline/agentic_rule_full_data.py` (+ `_gpt54.py`, `_gpt54mini.py`) — rule-end-to-end
+  baseline: one Codex session per question over the full corpus.
+- `src/baseline/agentic_codex_qa.py`, `agentic_codex_qa_all.py` — per-`(question, doc)` and
+  amortized whole-corpus Codex QA baselines.

@@ -68,7 +68,7 @@ Rules output: `def rule_<name>(doc: dict) -> list[dict]` — span objects from `
 |-------|-----:|-----:|--------:|--------:|---------------:|
 | gpt54 | 0.910 | 0.892 | 0.172 | 0.169 | ~100 |
 
-**Output:** `rules/financebench/lsf/single_cluster/llm/gpt54/one_shot/<slug>_10_llm/`
+**Output:** `rules/financebench/single_cluster/llm/gpt54/one_shot/<slug>_10_llm/`
 
 ---
 
@@ -139,9 +139,9 @@ Primary objective: `merge_accuracy >= 0.90`. Secondary: minimize `avg_cost_ratio
 | multi | opus47 | 0.852 | 0.705 | **0.013** | **0.013** |
 
 **Output:**
-- `rules/financebench/lsf/single_cluster/agent/{gpt54,opus47}/raw/<slug>_10_agent/`
-- `rules/financebench/lsf/single_cluster/agent/gpt54/refined/<slug>_10_agent_refined/`
-- `rules/financebench/lsf/multi_clusters/agent/{gpt54,opus47}/raw/<slug>_18_agent/`
+- `rules/financebench/single_cluster/agent/{gpt54,opus47}/raw/<slug>_10_agent/`
+- `rules/financebench/single_cluster/agent/gpt54/refined/<slug>_10_agent_refined/`
+- `rules/financebench/multi_clusters/agent/{gpt54,opus47}/raw/<slug>_18_agent/`
 
 ---
 
@@ -202,8 +202,8 @@ def run(
 Highest sAcc of all single-cluster methods. Cost is ~37× cheaper than LLM-coarse on unsampled (0.005 vs 0.169). FPS sampling did not improve unsampled generalization over random — the random 10-doc sample was already diverse enough for these questions.
 
 **Output:**
-- `rules/financebench/lsf/single_cluster/agent/opus47/agentic/raw/<slug>_10_agentic/` (Task 1)
-- `rules/financebench/lsf/single_cluster/agent/opus47/agentic_fps/raw/<slug>_10_agentic_fps/` (Task 2)
+- `rules/financebench/single_cluster/agent/opus47/agentic/raw/<slug>_10_agentic/` (Task 1)
+- `rules/financebench/single_cluster/agent/opus47/agentic_fps/raw/<slug>_10_agentic_fps/` (Task 2)
 - Agent traces: `results/.../agent_trace/<slug>.jsonl`
 
 ---
@@ -238,7 +238,7 @@ def build_prompt(
     docs: list[str],                    # DOC_NAMEs (no .pdf suffix)
     labels_file: str = "data/financebench/sample/single_cluster/random/sample_doc_labels.json",
     processing_dir: str = "data/financebench/processing",
-    rules_dir: str = "rules/financebench/lsf/single_cluster/agent/gpt54/codex/raw",
+    rules_dir: str = "rules/financebench/single_cluster/agent/gpt54/codex/raw",
     model: str = "gpt54",
 ) -> str
 

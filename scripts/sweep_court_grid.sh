@@ -31,13 +31,12 @@ CLUSTER="all_docs"
 QUERIES="data/court/queries.json"
 OUTPUT="results/court/grid"
 
-# Make sure codex (installed via npm to ~/.npm-global/bin) is reachable —
-# non-interactive SSH doesn't source ~/.bashrc, so PATH must be set inline.
+# Make sure the codex CLI is reachable on PATH (adjust if installed elsewhere).
 export PATH="$HOME/.npm-global/bin:$PATH"
 
 # Azure key — extract from YAML key file (see docs/codex_setup.md).
 if [[ -z "${AZURE_OPENAI_API_KEY:-}" ]]; then
-  KEYFILE="${AZURE_KEY_FILE:-$AZURE_KEY_FILE}"
+  KEYFILE="${AZURE_KEY_FILE:-azure_key.txt}"
   if [[ -f "$KEYFILE" ]]; then
     export AZURE_OPENAI_API_KEY="$(awk -F': ' '/^api_key:/{print $2; exit}' "$KEYFILE")"
     echo "[sweep] AZURE_OPENAI_API_KEY loaded (${#AZURE_OPENAI_API_KEY} chars) from $KEYFILE"

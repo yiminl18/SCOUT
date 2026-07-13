@@ -331,7 +331,7 @@ def build_prompt(
     docs: list[str],                    # list of DOC_NAMEs (no .pdf suffix)
     labels_file: str = "data/financebench/sample/single_cluster/random/sample_doc_labels.json",
     processing_dir: str = "data/financebench/processing",
-    rules_dir: str = "rules/financebench/lsf/single_cluster/agent/gpt54/codex/raw",
+    rules_dir: str = "rules/financebench/single_cluster/agent/gpt54/codex/raw",
     model: str = "gpt54",
     question_slug: str | None = None,
 ) -> str:
@@ -357,7 +357,7 @@ def run(
     docs: list[str],                    # list of DOC_NAMEs (no .pdf suffix)
     labels_file: str = "data/financebench/sample/single_cluster/random/sample_doc_labels.json",
     processing_dir: str = "data/financebench/processing",
-    rules_dir: str = "rules/financebench/lsf/single_cluster/agent/gpt54/codex/raw",
+    rules_dir: str = "rules/financebench/single_cluster/agent/gpt54/codex/raw",
     model: str = "gpt54",
     cwd: str | None = None,
     timeout: int = 5400,
@@ -422,7 +422,7 @@ if __name__ == "__main__":
                              "Example: --docs AMCOR_2019_10K BOEING_2018_10K")
     parser.add_argument("--labels-file",    default="data/financebench/sample/single_cluster/random/sample_doc_labels.json")
     parser.add_argument("--processing-dir", default="data/financebench/processing")
-    parser.add_argument("--rules-dir",      default="rules/financebench/lsf/single_cluster/agent/gpt54/codex/raw")
+    parser.add_argument("--rules-dir",      default="rules/financebench/single_cluster/agent/gpt54/codex/raw")
     parser.add_argument("--model",          default="gpt54",
                         help="Model alias (gpt54/gpt54mini) or full model string.")
     parser.add_argument("--cwd",            default=None)

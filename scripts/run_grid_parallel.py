@@ -37,7 +37,7 @@ def setup_env() -> None:
     """Make Codex reachable and authenticated for agent_codex / agentic_codex
     stages. The gpt54/gpt54mini Python models read the key from the file
     directly, but the codex CLI needs AZURE_OPENAI_API_KEY in the env and the
-    binary on PATH (non-interactive shells don't source ~/.bashrc)."""
+    binary on PATH (adjust npm_bin below if codex is installed elsewhere)."""
     npm_bin = str(Path.home() / ".npm-global" / "bin")
     if npm_bin not in os.environ.get("PATH", "").split(os.pathsep):
         os.environ["PATH"] = npm_bin + os.pathsep + os.environ.get("PATH", "")

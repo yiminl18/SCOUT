@@ -46,7 +46,7 @@ from rule_refine.selection.select_rules_pareto import (
 )
 
 _DEFAULT_OUTPUT_DIR = (
-    "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/selector_run_pareto_hybrid"
+    "results/financebench/single_cluster/llm/gpt54/one_shot/selector_run_pareto_hybrid"
 )
 
 

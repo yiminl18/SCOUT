@@ -349,7 +349,7 @@ The proposal replaces cost-sort + exponential search with a coverage-aware selec
 | `src/rule_refine/selection/coverage_check.py` | Per-rule coverage map |
 | `src/rule_apply/merge.py` | Apply any rule set to a doc (union retrieval) |
 
-### Output directories (under `results/financebench/lsf/single_cluster/llm/gpt54/one_shot/`)
+### Output directories (under `results/financebench/single_cluster/llm/gpt54/one_shot/`)
 | Folder | Contents |
 |--------|----------|
 | `selected_rules_pareto_gpt54mini/` | p_mini selections |

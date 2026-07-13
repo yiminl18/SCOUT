@@ -45,10 +45,10 @@ REFINES=(agentic_codex_gpt54 p_mini p_hybrid)
 PRECOMPUTE_REFINES=(p_mini p_hybrid)
 APPLY="default"
 
-# codex (npm global) + Azure key — non-interactive SSH doesn't source ~/.bashrc.
+# Ensure the codex CLI is on PATH (adjust if installed elsewhere) + load the Azure key.
 export PATH="$HOME/.npm-global/bin:$PATH"
 if [[ -z "${AZURE_OPENAI_API_KEY:-}" ]]; then
-  KEYFILE="${AZURE_KEY_FILE:-$AZURE_KEY_FILE}"
+  KEYFILE="${AZURE_KEY_FILE:-azure_key.txt}"
   if [[ -f "$KEYFILE" ]]; then
     export AZURE_OPENAI_API_KEY="$(awk -F': ' '/^api_key:/{print $2; exit}' "$KEYFILE")"
     echo "[sweep] AZURE_OPENAI_API_KEY loaded (${#AZURE_OPENAI_API_KEY} chars) from $KEYFILE"

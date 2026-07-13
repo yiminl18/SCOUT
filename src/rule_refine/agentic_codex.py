@@ -84,13 +84,13 @@ def build_prompt(
     compatibility. Pipeline / grid callers pass dataset-specific paths to override.
     """
     # FinanceBench defaults (kept for backwards-compat with legacy invocations)
-    rule_pool_dir    = rule_pool_dir    or "rules/financebench/lsf/single_cluster/llm/gpt54/one_shot/" + question_slug
+    rule_pool_dir    = rule_pool_dir    or "rules/financebench/single_cluster/llm/gpt54/one_shot/" + question_slug
     sampled_labels   = sampled_labels   or "data/financebench/sample/single_cluster/random/sample_doc_labels.json"
     processing_dir   = processing_dir   or "data/financebench/processing"
-    cost_cache_dir   = cost_cache_dir   or "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/cost_profile"
-    cov_cache_dir    = cov_cache_dir    or "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/eval_individual"
-    eval_merge_dir   = eval_merge_dir   or "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/eval_merge"
-    selector_run_dir = selector_run_dir or "results/financebench/lsf/single_cluster/llm/gpt54/one_shot/selector_run_agent"
+    cost_cache_dir   = cost_cache_dir   or "results/financebench/single_cluster/llm/gpt54/one_shot/cost_profile"
+    cov_cache_dir    = cov_cache_dir    or "results/financebench/single_cluster/llm/gpt54/one_shot/eval_individual"
+    eval_merge_dir   = eval_merge_dir   or "results/financebench/single_cluster/llm/gpt54/one_shot/eval_merge"
+    selector_run_dir = selector_run_dir or "results/financebench/single_cluster/llm/gpt54/one_shot/selector_run_agent"
 
     template = TASK_PROMPT_FILE.read_text(encoding="utf-8")
     output_path = SELECTED_RULES_AGENT_DIR / f"{question_slug}.json"
