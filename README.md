@@ -121,32 +121,76 @@ interface, so strategy code is provider-agnostic.
 
 ## 4. Data
 
-**Data is stored separately and is not part of this repository.** Place it under `data/`
-in the layout below (also git-ignored). Every pipeline stage operates on **reconstructed
-JSON** documents, not raw PDF/text.
+**Data is stored separately (it is not part of this repository).** All datasets, queries,
+and ground-truth labels are packaged as a single archive:
+
+> **Download:** https://drive.google.com/file/d/1MxUZPRKQpimrjH3i9BzzFCwo1MQwdQEr/view?usp=sharing
+
+### Where to put it
+
+Download the archive, unzip it, and place its contents at the repository root as `data/`
+(this path is git-ignored, so it will never be committed):
+
+```bash
+# from the repository root, after downloading data_and_query.zip here:
+unzip data_and_query.zip          # -> creates ./data_and_query/
+mv data_and_query data            # -> becomes ./data/
+```
+
+You should end up with `data/court/`, `data/nopv/`, `data/financebench/`, etc. directly
+under the repo root.
+
+### Layout you get
+
+Each pipeline stage operates on the **reconstructed JSON** documents (not raw PDF).
 
 ```
 data/<dataset>/
-  processing/<DOC>_reconstructed.json     # per-document span JSON (the pipeline's input)
-  all_labels.json                         # {"<DOC>.pdf": {"<question>": "<answer>", ...}, ...}
-  queries.json                            # [{"text": "<question>", "answer_type": "string"}, ...]
+  json/<DOC>.json                 # reconstructed span JSON  (court, nopv, officeqa, product, tropic)
+  text/<DOC>.txt                  # raw extracted text (used by the *_txt baselines)
+  all_labels.json                 # ground truth: {"<DOC>.pdf": {"<question>": "<answer>", ...}, ...}
+  queries.json                    # [{"text": "<question>", "answer_type": "string"}, ...]
+
+data/financebench/
+  processing/<DOC>_reconstructed.json      # reconstructed span JSON (financebench naming)
+  text/<DOC>.txt
+  multi_cluster_all_labels.json            # ground-truth labels (canonical multi_cluster set)
+  multi_cluster_queries.json               # queries
+  sample/multi_cluster/random/             # fixed sampled / unsampled split labels
 ```
 
-- **Document JSON** (`processing/<DOC>_reconstructed.json`): a dict with a `texts` list of
-  span dicts (`text`, `label`, `page_no`, `bold`, `size`, `structure.level`,
-  `structure.path_text`, optional `table_data.cells`, …). Retrieval rules
-  `rule_<name>(doc) -> list[dict]` operate directly on `doc["texts"]`.
-- **Labels** (`all_labels.json`): flat map of document → {question → gold answer}. Stage 1
-  splits this into a ≤20-doc *sampled* set (for rule learning) and an *unsampled* set (for
-  held-out evaluation).
-- **Queries** (`queries.json` or a `.txt` with one question per line): the questions to run.
+- **Document JSON**: a dict with a `texts` list of span dicts (`text`, `label`, `page_no`,
+  `bold`, `size`, `structure.level`, `structure.path_text`, optional `table_data.cells`, …).
+  Retrieval rules `rule_<name>(doc) -> list[dict]` operate directly on `doc["texts"]`.
+- **Labels** (`all_labels.json` / `multi_cluster_all_labels.json`): flat map of document →
+  {question → gold answer}. For court/nopv/officeqa/product/tropic, Stage 1 splits this into
+  a ≤20-doc *sampled* set (rule learning) and an *unsampled* set (held-out eval) at run time.
+  FinanceBench ships a fixed split under `sample/multi_cluster/`.
+- **Queries** (`queries.json`, or a `.txt` with one question per line): the questions to run.
 
-Datasets used in the paper: `financebench`, `court`, `nopv`, `officeqa` (corpus sizes and
-per-dataset specifics are documented in [`docs/datasets.md`](docs/datasets.md) and
-[`docs/pipeline.md`](docs/pipeline.md)).
+### How the code finds it
 
-To build `_reconstructed.json` from raw PDFs, see `src/pdf2json_docling.py` (data-prep;
-optional if you already have the reconstructed JSON).
+Point the pipeline at the dataset with `--dataset`, and at the document-JSON directory with
+`--processing-dir` (`json/` for most datasets, `processing/` for financebench — the pipeline
+auto-probes both):
+
+```bash
+# court / nopv / officeqa / product / tropic
+python src/pipeline.py --dataset court   --processing-dir data/court/json \
+    --queries-file data/court/queries.json ...
+
+# financebench
+python src/pipeline.py --dataset financebench --cluster multi_cluster \
+    --processing-dir data/financebench/processing \
+    --queries-file data/financebench/multi_cluster_queries.json ...
+```
+
+Datasets: `financebench`, `court`, `nopv`, `officeqa`, `product`, `tropic` (per-dataset
+specifics: [`docs/datasets.md`](docs/datasets.md), [`docs/pipeline.md`](docs/pipeline.md)).
+
+> Note: financebench ships reconstructed JSON for 86 of the 100 docs — the 14 10-Q/8-K
+> filings have no reconstructed JSON and are skipped by the JSON pipeline (see the docs).
+> To rebuild reconstructed JSON from raw PDFs yourself, see `src/pdf2json_docling.py`.
 
 ---
 
