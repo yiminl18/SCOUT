@@ -1,0 +1,33 @@
+# ── Data & results (stored separately; never committed) ──────────────────
+data/
+results/
+baseline_results/
+rules/
+logs/
+images/
+cache/
+rule_run/
+rule_run_unsampled/
+
+# ── Local credentials / config (never commit secrets) ────────────────────
+local/
+*.key
+*_key*.txt
+azure.json
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── OS / editor ──────────────────────────────────────────────────────────
+.DS_Store
+.idea/
+.vscode/
+
+# ── Documents ────────────────────────────────────────────────────────────
+*.pdf
+*.PDF

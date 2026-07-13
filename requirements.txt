@@ -1,0 +1,31 @@
+# SCOUT — Python dependencies (pinned to the environment used for the experiments)
+# Python 3.9
+
+# LLM / embedding clients (Azure OpenAI or general OpenAI, selected at runtime)
+openai==1.60.2
+
+# Agentic rule generation / selection (only needed for the `agent_langchain` strategy)
+langchain==0.3.15
+langchain-core==0.3.31
+langchain-openai==0.2.14
+
+# Numerics / sampling
+numpy==1.26.4
+scikit-learn==1.4.2
+
+# Text / rule matching
+rapidfuzz==3.13.0
+orjson==3.10.3
+
+# Document preprocessing (PDF -> reconstructed JSON; only for data preparation)
+PyMuPDF==1.25.5
+pdfplumber==0.10.3
+pytesseract==0.3.10
+Pillow==10.4.0
+
+# NOTE:
+#  - `pytesseract` requires the Tesseract OCR engine installed at the system level
+#    (e.g. `brew install tesseract` / `apt-get install tesseract-ocr`).
+#  - The `agent_codex*` / `agentic_codex*` strategies additionally require the
+#    Codex CLI, and `agent_claude` / `agentic` require the Claude CLI, on PATH.
+#    See docs/codex_setup.md.
